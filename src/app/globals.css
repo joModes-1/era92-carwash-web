@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/*
+ * 92 CarWash design tokens, copied from mobile/src/theme/index.ts so the web
+ * and phone apps read as one product. Components use these names only, never
+ * raw hex values.
+ */
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand */
+  --color-brand-violet: #AC00FF;
+  --color-brand-navy: #283B8F;
+  --color-brand-orange: #FF721D;
+
+  --color-violet-50: #F4F0FF;
+  --color-violet-100: #E9E0FF;
+  --color-violet-200: #D4C2FF;
+  --color-violet-400: #A87BF5;
+  --color-violet-500: #8B3FE8;
+  --color-violet-600: #7326D4;
+  --color-violet-700: #5A18A8;
+
+  --color-blue-400: #3D5AC4;
+  --color-blue-500: #2B3F9E;
+  --color-blue-600: #1F2D7A;
+  --color-blue-700: #16205C;
+
+  /* Neutrals (ink) */
+  --color-ink-0: #FFFFFF;
+  --color-ink-25: #FBFBFD;
+  --color-ink-50: #F3F2FA;
+  --color-ink-100: #EDEFF5;
+  --color-ink-200: #E6E3F3;
+  --color-ink-300: #C3C9D8;
+  --color-ink-400: #8F98AE;
+  --color-ink-500: #5D6580;
+  --color-ink-600: #4A5169;
+  --color-ink-700: #2E3450;
+  --color-ink-800: #1C2138;
+  --color-ink-900: #121628;
+  --color-ink-950: #0B0E1C;
+
+  /* Surfaces */
+  --color-page: #F3F2FA;
+  --color-card: #FFFFFF;
+  --color-line: #E6E3F3;
+  --color-line-soft: #F1E9FA;
+
+  /* Admin "Lovable" soft palette */
+  --color-soft: #F1E3FF;
+  --color-soft-text: #8A12C9;
+  --color-soft-track: #F6E9FF;
+  --color-soft-note: #F4E4FF;
+  --color-soft-note-text: #5C1C84;
+
+  /* Tints (tiles, pills, icon chips) */
+  --color-tint-primary: #EFDAFF;
+  --color-tint-primary-fg: #AC00FF;
+  --color-tint-primary-text: #8A12C9;
+  --color-tint-info: #DCE6FF;
+  --color-tint-info-fg: #3B5BDB;
+  --color-tint-info-text: #2447C9;
+  --color-tint-warning: #FFE2C7;
+  --color-tint-warning-fg: #E8590C;
+  --color-tint-warning-text: #A14A06;
+  --color-tint-success: #CDF4E1;
+  --color-tint-success-fg: #0B9E62;
+  --color-tint-success-text: #0B7A4B;
+  --color-tint-error: #FFD9DF;
+  --color-tint-error-fg: #E03150;
+  --color-tint-error-text: #C0192B;
+
+  /* Status */
+  --color-success: #0EA36B;
+  --color-success-soft: #E6F7F0;
+  --color-success-text: #0B7A52;
+  --color-warning: #F59E0B;
+  --color-warning-soft: #FEF6E7;
+  --color-warning-text: #9A5B05;
+  --color-error: #E5384F;
+  --color-error-soft: #FDECEE;
+  --color-error-text: #C42840;
+  --color-info: #3B7DDD;
+  --color-info-soft: #ECF3FD;
+  --color-info-text: #2A63B8;
+  --color-accent-soft: #FFF2E6;
+  --color-accent-text: #A84B0A;
+
+  --radius-card: 18px;
+
+  --shadow-card: 0 6px 24px rgba(112, 50, 200, 0.08);
+  --shadow-pop: 0 12px 40px rgba(18, 22, 40, 0.18);
+  --shadow-btn: 0 8px 20px rgba(120, 50, 220, 0.25);
+}
+
+:root {
+  color-scheme: light;
+  /* Wide surfaces (cards, banners) use eased ramps: the brand colours, but changing slowly over the whole width. The
+     button and the small points pill keep the phone app's exact gradients. */
+  --grad-button: linear-gradient(204.34deg, #AC00FF 5.6%, #283B8F 35.35%);
+  --grad-action: linear-gradient(100deg, #2A3C92 0%, #2D3B95 11%, #37399D 22%, #4436A8 33%, #5432B5 44%, #642EC3 56%, #742AD0 67%, #8127DB 78%, #8B25E3 89%, #8E24E6 100%);
+  --grad-hero: linear-gradient(115deg, #9A1BEA 0%, #961CE7 11%, #8C1FDF 22%, #7D24D3 33%, #6C29C6 44%, #592EB7 56%, #4833AA 67%, #39389E 78%, #2F3B96 89%, #2B3C93 100%);
+  --grad-strip: linear-gradient(110deg, #283B8F 0%, #2A3A91 11%, #303796 22%, #39349E 33%, #442FA7 44%, #4E2BB1 56%, #5926BA 67%, #6223C2 78%, #6820C7 89%, #6A1FC9 100%);
+  --grad-points: linear-gradient(90deg, #DC00B3 35%, #FF6800 100%);
+  --grad-points-wide: linear-gradient(100deg, #C81BAE 0%, #CA1EAA 11%, #CE269F 22%, #D43190 33%, #DB3E7E 44%, #E24D6A 56%, #E95A58 67%, #EF6549 78%, #F36D3E 89%, #F5703A 100%);
+}
+
+html,
+body {
+  background: var(--color-page);
+  color: var(--color-ink-900);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Money, counts and timers line up in columns. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-grad-button { background-image: var(--grad-button); }
+.bg-grad-action { background-image: var(--grad-action); }
+.bg-grad-hero { background-image: var(--grad-hero); }
+.bg-grad-strip { background-image: var(--grad-strip); }
+.bg-grad-points { background-image: var(--grad-points); }
+.bg-grad-points-wide { background-image: var(--grad-points-wide); }
+
+/* Thin scrollbars inside panels. */
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: var(--color-ink-200); border-radius: 8px; }
