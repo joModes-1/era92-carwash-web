@@ -57,7 +57,7 @@ export default function AdminOverview() {
       />
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {daily.isLoading ? (
           Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[132px] rounded-[18px]" />)
         ) : (
@@ -95,9 +95,9 @@ export default function AdminOverview() {
         )}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         {/* Trend */}
-        <Card className="xl:col-span-2">
+        <Card className="lg:col-span-2">
           <CardHeader title="Takings, last 14 days" sub="Paid washes per day across the selected branches" />
           <div className="px-3 pb-4">
             {trend.isLoading ? (
@@ -149,9 +149,9 @@ export default function AdminOverview() {
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         {/* Branches */}
-        <Card className="xl:col-span-2">
+        <Card className="lg:col-span-2">
           <CardHeader
             title="Branches, last 7 days"
             sub="Click a branch to see its details"

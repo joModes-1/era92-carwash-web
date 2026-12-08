@@ -144,7 +144,7 @@ function DailyTab({ date, branch }: { date: string; branch?: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {daily.isLoading ? (
           <TileSkeletons n={8} />
         ) : (
@@ -190,7 +190,7 @@ function DailyTab({ date, branch }: { date: string; branch?: string }) {
         </div>
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <TableCard
           title="By car type"
           filename={`daily-car-types-${date}`}
@@ -239,9 +239,9 @@ function StaffTab({ range }: { range: Range }) {
   ];
   const top = [...rows].sort((a, b) => num(b.washes_settled) - num(a.washes_settled)).slice(0, 8);
   return (
-    <div className="grid gap-6 xl:grid-cols-3">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
       <TableCard
-        className="xl:col-span-2"
+        className="lg:col-span-2"
         title="Staff performance"
         sub="Staff with no washes in the period are hidden"
         filename={fileRange('staff-performance', range)}
@@ -297,7 +297,7 @@ function VarianceTab({ range, scope }: { range: Range; scope: Scope }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {q.isLoading ? (
           <TileSkeletons />
         ) : (
@@ -372,7 +372,7 @@ function MixTab({ range }: { range: Range }) {
   return (
     <div className="space-y-6">
       {d?.caveat && <Notice tone="info">{d.caveat}</Notice>}
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader title="Average mix" sub="Share of paid washes by car type" />
           <div className="px-5 pb-5">
@@ -384,7 +384,7 @@ function MixTab({ range }: { range: Range }) {
           </div>
         </Card>
         <TableCard
-          className="xl:col-span-2"
+          className="lg:col-span-2"
           title="Each worker's mix"
           sub="“Differs from average” is how much of a worker's mix would have to change to match the average"
           filename={fileRange('car-type-mix', range)}
@@ -445,9 +445,9 @@ function HandoversTab({ range }: { range: Range }) {
     numCol('received', 'Took over', (r) => r.received),
   ];
   return (
-    <div className="grid gap-6 xl:grid-cols-3">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
       <TableCard
-        className="xl:col-span-2"
+        className="lg:col-span-2"
         title="Handovers"
         sub="One worker started the car, another took the payment"
         filename={fileRange('handovers', range)}
@@ -485,9 +485,9 @@ function CancellationsTab({ range }: { range: Range }) {
   const byWorker = new Map<string, number>();
   rows.forEach((r) => byWorker.set(r.full_name, (byWorker.get(r.full_name) || 0) + num(r.count)));
   return (
-    <div className="grid gap-6 xl:grid-cols-3">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
       <TableCard
-        className="xl:col-span-2"
+        className="lg:col-span-2"
         title="Cancellations"
         filename={fileRange('cancellations', range)}
         rows={rows}
@@ -618,7 +618,7 @@ function LoyaltyTab({ range }: { range: Range }) {
   ];
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {q.isLoading ? (
           <TileSkeletons />
         ) : (

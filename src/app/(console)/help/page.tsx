@@ -109,11 +109,11 @@ export default function HelpPage() {
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-5">
-        <Card className="xl:col-span-3">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
+        <Card className="lg:col-span-3">
           <CardHeader title="New report" sub="We attach your role and browser automatically, so you don't have to." />
           <div className="space-y-4 px-5 pb-5">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="What kind of problem?">
                 <Select value={category} onChange={(e) => setCategory(e.target.value as IssueCategory)}>
                   {categories.map((c) => (
@@ -156,7 +156,7 @@ export default function HelpPage() {
           </div>
         </Card>
 
-        <Card className="xl:col-span-2">
+        <Card className="lg:col-span-2">
           <CardHeader
             title={role === 'sysadmin' ? 'All reports' : role === 'orgadmin' ? 'Reports from your business' : 'My reports'}
             sub={issues.isLoading ? undefined : `${openCount} still open`}

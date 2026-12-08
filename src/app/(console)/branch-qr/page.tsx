@@ -125,7 +125,7 @@ export default function BranchQrPage() {
           />
         </Card>
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,560px)_1fr]">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,560px)_1fr]">
           <div id="qr-poster" className="flex flex-col items-center rounded-[28px] bg-card px-8 py-9 text-center shadow-card">
             <Logo className="h-8" />
             <h2 className="mt-5 text-[32px] font-extrabold leading-tight text-ink-900">Scan to wash</h2>

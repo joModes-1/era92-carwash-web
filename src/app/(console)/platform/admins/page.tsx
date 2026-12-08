@@ -160,7 +160,7 @@ function AddPlatformAdmin({ onClose }: { onClose: () => void }) {
         <Field label="Full name">
           <Input value={fullName} autoFocus placeholder="e.g. Jane Doe" onChange={(e) => setFullName(e.target.value)} />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Username (optional)" hint="Taken from the email if blank.">
             <Input value={username} placeholder="jane" onChange={(e) => setUsername(e.target.value)} />
           </Field>

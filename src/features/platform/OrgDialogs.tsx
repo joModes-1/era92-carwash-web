@@ -92,7 +92,7 @@ function NewOrgForm({ onClose, onCreated }: { onClose: () => void; onCreated?: (
       }
     >
       <div className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Business name">
             <Input
               value={name}
@@ -124,7 +124,7 @@ function NewOrgForm({ onClose, onCreated }: { onClose: () => void; onCreated?: (
 
         <div className="border-t border-line-soft pt-4">
           <div className="mb-3 text-[13px] font-bold text-ink-800">First org admin</div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Full name">
               <Input value={adminName} placeholder="e.g. Jane Doe" onChange={(e) => setAdminName(e.target.value)} />
             </Field>
@@ -326,7 +326,7 @@ function SubscriptionForm({ org, plans, onClose }: { org: any; plans: any[]; onC
             ))}
           </Select>
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Trial ends" hint="Leave blank if not on trial.">
             <Input type="date" className="tnum" value={trialEnds} onChange={(e) => setTrialEnds(e.target.value)} />
           </Field>
@@ -421,7 +421,7 @@ function PaymentForm({ org, plans, onClose }: { org: any; plans: any[]; onClose:
             onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
           />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Covers from">
             <Input type="date" className="tnum" value={start} onChange={(e) => setStart(e.target.value)} />
           </Field>
@@ -429,7 +429,7 @@ function PaymentForm({ org, plans, onClose }: { org: any; plans: any[]; onClose:
             <Input type="date" className="tnum" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
           </Field>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="How they paid">
             <Select value={method} onChange={(e) => setMethod(e.target.value)}>
               {PAY_METHODS.map((m) => (

@@ -96,7 +96,7 @@ export default function ProfilePage() {
         </Button>
       </Card>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-5">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardHeader title="Your details" />
           <div className="space-y-4 px-5 pb-5">

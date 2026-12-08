@@ -107,8 +107,8 @@ function OrgDetail() {
       <div>
         {back}
         <Skeleton className="mb-6 h-12 w-80" />
-        <div className="grid gap-6 xl:grid-cols-3">
-          <Skeleton className="h-64 rounded-[18px] xl:col-span-2" />
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+          <Skeleton className="h-64 rounded-[18px] lg:col-span-2" />
           <Skeleton className="h-64 rounded-[18px]" />
         </div>
       </div>
@@ -192,8 +192,8 @@ function OrgDetail() {
         </div>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-3">
-        <div className="space-y-6 xl:col-span-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
           {/* What they pay us */}
           <Card>
             <CardHeader
@@ -210,7 +210,7 @@ function OrgDetail() {
                 </div>
               }
             />
-            <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 px-5 pb-5 sm:grid-cols-2 lg:grid-cols-4">
               <Fact label="Plan" value={o.plan_name || 'No plan'} sub={o.plan_name ? `${cycleLabel(o.billing_cycle)} billing` : undefined} />
               <Fact label="Price" value={o.plan_price_ugx != null ? ugx(o.plan_price_ugx) : '—'} sub={o.billing_cycle ? `per ${String(o.billing_cycle).replace(/ly$/, '')}` : undefined} />
               <Fact

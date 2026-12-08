@@ -110,7 +110,7 @@ export default function BillingPage() {
           <ErrorState error={summary.error} onRetry={summary.refetch} />
         </Card>
       ) : (
-        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {summary.isLoading ? (
             Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[132px] rounded-[18px]" />)
           ) : (
@@ -149,8 +149,8 @@ export default function BillingPage() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <CardHeader title="Collected, last 6 months" sub="Subscription payments recorded per month" />
           <div className="px-3 pb-4">
             {summary.isLoading ? (

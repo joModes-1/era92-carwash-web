@@ -40,7 +40,7 @@ export function ActiveWashCard({ wash: w, onPay }: { wash: any; onPay: (w: any) 
 
   return (
     <Card className="overflow-hidden">
-      <div className="grid gap-6 p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_auto] lg:items-center">
+      <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_auto] lg:items-center">
         <div className="flex min-w-0 items-center gap-4">
           <ArtImage name={w.service_name} className="h-20 w-28 shrink-0 rounded-2xl bg-ink-25 p-2" />
           <div className="min-w-0">

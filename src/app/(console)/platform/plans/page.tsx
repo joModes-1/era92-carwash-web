@@ -226,7 +226,7 @@ function PlanForm({ plan, onClose }: { plan: any | null; onClose: () => void }) 
       }
     >
       <div className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Code" hint={plan ? 'The code cannot be changed.' : 'Lowercase, e.g. growth'}>
             <Input
               value={code}

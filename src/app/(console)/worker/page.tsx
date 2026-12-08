@@ -148,107 +148,110 @@ export default function WorkerHome() {
           <ErrorState error={queue.error} onRetry={queue.refetch} />
         </Card>
       ) : (
-        <div className="mt-6 grid gap-6 xl:grid-cols-3">
-          {/* Waiting for a worker */}
-          <section>
-            <ColumnTitle title="Waiting for a worker" meta={offers.length ? cars(offers.length) : undefined} />
-            <div className="space-y-3">
-              {queue.isLoading ? (
-                <Skeleton className="h-44 rounded-[18px]" />
-              ) : offers.length ? (
-                offers.map((w) => (
-                  <OfferCard
-                    key={w.id}
-                    wash={w}
-                    left={Math.max(0, Math.ceil((w._endsAt - now) / 1000))}
-                    total={total}
-                    canTake={canAccept && onDuty && shiftOpen}
-                    why={why}
-                    taking={taking === w.id}
-                    onTake={() => take(w.id)}
-                  />
-                ))
-              ) : (
-                <Card>
-                  <EmptyState title="No bookings waiting" sub={onDuty ? 'New app bookings show up here with a timer to take them.' : "You're off duty."} />
-                </Card>
-              )}
-            </div>
-          </section>
+        <div className="mt-6 space-y-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {/* Waiting for a worker */}
+            <section>
+              <ColumnTitle title="Waiting for a worker" meta={offers.length ? cars(offers.length) : undefined} />
+              <div className="space-y-3">
+                {queue.isLoading ? (
+                  <Skeleton className="h-44 rounded-[18px]" />
+                ) : offers.length ? (
+                  offers.map((w) => (
+                    <OfferCard
+                      key={w.id}
+                      wash={w}
+                      left={Math.max(0, Math.ceil((w._endsAt - now) / 1000))}
+                      total={total}
+                      canTake={canAccept && onDuty && shiftOpen}
+                      why={why}
+                      taking={taking === w.id}
+                      onTake={() => take(w.id)}
+                    />
+                  ))
+                ) : (
+                  <Card>
+                    <EmptyState title="No bookings waiting" sub={onDuty ? 'New app bookings show up here with a timer to take them.' : "You're off duty."} />
+                  </Card>
+                )}
+              </div>
+            </section>
 
-          {/* Your cars */}
+            {/* Everyone else + done today */}
+            <section className="space-y-6">
+              <div>
+                <ColumnTitle title="Others at the bay" meta={others.length ? cars(others.length) : undefined} />
+                <Card className="px-5 py-2">
+                  {queue.isLoading ? (
+                    <Skeleton className="my-3 h-24" />
+                  ) : others.length ? (
+                    <div className="divide-y divide-line-soft">
+                      {others.map((w) => (
+                        <OtherCarRow key={w.id} wash={w} />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="py-4 text-[13px] text-ink-600">No other cars being washed right now.</p>
+                  )}
+                </Card>
+              </div>
+              <div>
+                <ColumnTitle
+                  title="Done today"
+                  meta={
+                    doneToday.length
+                      ? `${cars(doneToday.length)} · ${(() => {
+                          const earned = doneToday.reduce((t, r) => t + num(r.worker_commission_ugx), 0);
+                          return earned > 0 ? `you earned ${ugx(earned)}` : ugx(doneToday.reduce((t, r) => t + num(r.amount_ugx), 0));
+                        })()}`
+                      : undefined
+                  }
+                />
+                <Card className="px-5 py-2">
+                  {doneToday.length ? (
+                    <div className="divide-y divide-line-soft">
+                      {[...doneToday].reverse().map((w) => (
+                        <DoneRow key={w.id} wash={w} />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="py-4 text-[13px] text-ink-600">Cars you settle today show up here.</p>
+                  )}
+                </Card>
+              </div>
+            </section>
+          </div>
+
+          {/* Your cars: its own full-width row, cards side by side instead of stacked */}
           <section>
             <ColumnTitle title="Your cars" meta={mine.length ? cars(mine.length) : undefined} />
-            <div className="space-y-3">
-              {queue.isLoading ? (
-                <Skeleton className="h-72 rounded-[18px]" />
-              ) : mine.length ? (
-                mine.map((w) => (
-                  <MyCarCard
-                    key={w.id}
-                    wash={w}
-                    stageMinutes={Math.max(0, Math.floor((now - new Date(w.status === 'ready' ? w.wash_done_at : w.started_at).getTime()) / 60000))}
-                    busy={doneBusy === w.id}
-                    onDone={() => washDone(w.id)}
-                    onSettle={() => setSettling(w)}
-                  />
-                ))
-              ) : (
-                <NextCarCard
-                  onDuty={onDuty}
-                  shiftOpen={shiftOpen}
-                  waiting={offers.length}
-                  canAccept={canAccept}
-                  online={num(dispatch.workers_online)}
-                  onDutyOn={() => toggleDuty(true)}
-                  onWalkIn={() => setWalkIn(true)}
-                />
-              )}
-            </div>
-          </section>
-
-          {/* Everyone else + done today */}
-          <section className="space-y-6">
-            <div>
-              <ColumnTitle title="Others at the bay" meta={others.length ? cars(others.length) : undefined} />
-              <Card className="px-5 py-2">
-                {queue.isLoading ? (
-                  <Skeleton className="my-3 h-24" />
-                ) : others.length ? (
-                  <div className="divide-y divide-line-soft">
-                    {others.map((w) => (
-                      <OtherCarRow key={w.id} wash={w} />
-                    ))}
+            {mine.length ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {mine.map((w) => (
+                  <div key={w.id}>
+                    <MyCarCard
+                      wash={w}
+                      stageMinutes={Math.max(0, Math.floor((now - new Date(w.status === 'ready' ? w.wash_done_at : w.started_at).getTime()) / 60000))}
+                      busy={doneBusy === w.id}
+                      onDone={() => washDone(w.id)}
+                      onSettle={() => setSettling(w)}
+                    />
                   </div>
-                ) : (
-                  <p className="py-4 text-[13px] text-ink-600">No other cars being washed right now.</p>
-                )}
-              </Card>
-            </div>
-            <div>
-              <ColumnTitle
-                title="Done today"
-                meta={
-                  doneToday.length
-                    ? `${cars(doneToday.length)} · ${(() => {
-                        const earned = doneToday.reduce((t, r) => t + num(r.worker_commission_ugx), 0);
-                        return earned > 0 ? `you earned ${ugx(earned)}` : ugx(doneToday.reduce((t, r) => t + num(r.amount_ugx), 0));
-                      })()}`
-                    : undefined
-                }
+                ))}
+              </div>
+            ) : queue.isLoading ? (
+              <Skeleton className="h-72 rounded-[18px]" />
+            ) : (
+              <NextCarCard
+                onDuty={onDuty}
+                shiftOpen={shiftOpen}
+                waiting={offers.length}
+                canAccept={canAccept}
+                online={num(dispatch.workers_online)}
+                onDutyOn={() => toggleDuty(true)}
+                onWalkIn={() => setWalkIn(true)}
               />
-              <Card className="px-5 py-2">
-                {doneToday.length ? (
-                  <div className="divide-y divide-line-soft">
-                    {[...doneToday].reverse().map((w) => (
-                      <DoneRow key={w.id} wash={w} />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="py-4 text-[13px] text-ink-600">Cars you settle today show up here.</p>
-                )}
-              </Card>
-            </div>
+            )}
           </section>
         </div>
       )}
@@ -374,7 +377,7 @@ function TodayStrip({
   };
 
   return (
-    <div className="bg-grad-strip grid gap-6 rounded-[22px] p-6 text-white shadow-card md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+    <div className="bg-grad-strip grid grid-cols-1 gap-6 rounded-[22px] p-6 text-white shadow-card md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
       <Link href="/worker/earnings/" className="group block">
         <div className="flex items-center gap-1 text-[13px] font-semibold text-white/75">
           Today <ChevronRight className="size-3.5 transition group-hover:translate-x-0.5" />

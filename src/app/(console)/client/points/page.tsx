@@ -60,9 +60,9 @@ export default function ClientPoints() {
         </div>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-3 xl:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
         {/* Left: the balance (only as tall as it needs) and the history */}
-        <div className="space-y-6 xl:col-span-2">
+        <div className="space-y-6 lg:col-span-2">
           <div className="bg-grad-points-wide relative overflow-hidden rounded-[22px] px-7 py-5 text-white shadow-card">
             <div className="flex items-center gap-2 text-[14px] font-semibold text-white/85">
               <Star className="size-4 fill-current" /> You have

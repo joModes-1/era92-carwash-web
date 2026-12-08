@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- API rows are untyped JSON, as in the reference page */
 
 import { useState } from 'react';
-import { Check, History, RotateCcw, X } from 'lucide-react';
+import { Check, History, Plus, RotateCcw, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useAction, useApi } from '@/lib/query';
@@ -173,15 +173,15 @@ export function PricesPage({ scope }: { scope: Scope }) {
         ) : !services.length || !vcs.length ? (
           <EmptyState title="Nothing to price yet" sub="Add car types and wash types on the Catalogue page first." />
         ) : (
-          <div className="scroll-thin overflow-auto pb-2">
+          <div className="scroll-thin overflow-auto pb-2 pr-3">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr>
-                  <th className="sticky left-0 z-10 min-w-[200px] border-b border-line bg-card px-4 py-3 text-left text-[12px] font-semibold text-ink-500">
+                  <th className="sticky left-0 z-10 min-w-[160px] border-b border-line bg-card px-4 py-3 text-left text-[12px] font-semibold text-ink-500 shadow-[inset_-1px_0_0_var(--color-line)]">
                     Wash type
                   </th>
                   {vcs.map((v) => (
-                    <th key={v.id} className="min-w-[150px] border-b border-line px-3 py-3 text-right text-[12px] font-semibold text-ink-500">
+                    <th key={v.id} className="min-w-[142px] border-b border-line px-3 py-3 text-right text-[12px] font-semibold text-ink-500">
                       <div className="text-ink-800">{v.name}</div>
                       {v.branch_id && <div className="font-medium text-ink-500">{branchNames.get(v.branch_id) || 'Branch'} only</div>}
                     </th>
@@ -191,7 +191,7 @@ export function PricesPage({ scope }: { scope: Scope }) {
               <tbody>
                 {services.map((s) => (
                   <tr key={s.id} className="border-b border-line-soft last:border-0">
-                    <td className="sticky left-0 z-10 bg-card px-4 py-2.5">
+                    <td className="sticky left-0 z-10 bg-card px-4 py-2.5 shadow-[inset_-1px_0_0_var(--color-line)]">
                       <div className="font-semibold text-ink-900">{s.name}</div>
                       <div className="text-[12px] text-ink-500">
                         {[s.is_default ? 'Default wash' : '', s.branch_id ? `${branchNames.get(s.branch_id) || 'Branch'} only` : '']
@@ -214,7 +214,7 @@ export function PricesPage({ scope }: { scope: Scope }) {
                       return (
                         <td key={key} className="px-2 py-1.5 text-right align-top">
                           {editing === key ? (
-                            <div className="flex items-center justify-end gap-1">
+                            <div className="flex flex-col items-end gap-1.5">
                               <input
                                 autoFocus
                                 inputMode="numeric"
@@ -225,30 +225,36 @@ export function PricesPage({ scope }: { scope: Scope }) {
                                   if (e.key === 'Escape') setEditing(null);
                                 }}
                                 placeholder="UGX"
-                                className="tnum h-9 w-[110px] rounded-lg border border-violet-400 bg-card px-2 text-right text-sm font-semibold text-ink-900 outline-none ring-4 ring-violet-100"
+                                className="tnum h-9 w-full rounded-lg border border-violet-400 bg-card px-2 text-right text-sm font-semibold text-ink-900 outline-none ring-4 ring-violet-100"
                               />
-                              <IconButton label="Save price" onClick={() => commit(s, v)} disabled={save.isPending} className="size-8">
-                                <Check className="size-4" />
-                              </IconButton>
-                              <IconButton label="Cancel" onClick={() => setEditing(null)} className="size-8">
-                                <X className="size-4" />
-                              </IconButton>
+                              <div className="flex gap-1">
+                                <IconButton label="Save price" onClick={() => commit(s, v)} disabled={save.isPending} className="size-8">
+                                  <Check className="size-4" />
+                                </IconButton>
+                                <IconButton label="Cancel" onClick={() => setEditing(null)} className="size-8">
+                                  <X className="size-4" />
+                                </IconButton>
+                              </div>
                             </div>
                           ) : (
                             <div className="group flex flex-col items-end">
                               <button
                                 type="button"
                                 onClick={() => start(key, m?.effective_price_ugx)}
-                                title={m?.updated_by ? `Last changed by ${m.updated_by} ${ago(m.updated_at)}` : 'Set a price'}
+                                title={m?.updated_by ? `Last changed by ${m.updated_by} ${ago(m.updated_at)}` : undefined}
+                                aria-label={m ? undefined : `Set the ${s.name} price for ${v.name}`}
                                 className={cx(
                                   'w-full rounded-lg px-2 py-1.5 text-right transition cursor-pointer',
-                                  m ? 'hover:bg-soft' : 'border border-dashed border-warning text-warning-text hover:bg-warning-soft',
+                                  m ? 'hover:bg-soft' : 'flex h-9 items-center justify-center gap-1.5 border border-dashed border-warning text-warning-text hover:bg-warning-soft',
                                 )}
                               >
                                 {m ? (
                                   <span className="tnum font-semibold text-ink-900">{ugx(m.effective_price_ugx)}</span>
                                 ) : (
-                                  <span className="text-[13px] font-semibold">Set price</span>
+                                  <>
+                                    <Plus className="size-3.5" />
+                                    <span className="text-[13px] font-semibold">Set price</span>
+                                  </>
                                 )}
                                 {m && branch && (
                                   <span className="mt-0.5 flex justify-end">
@@ -272,7 +278,7 @@ export function PricesPage({ scope }: { scope: Scope }) {
                                 <button
                                   type="button"
                                   onClick={() => setResetting({ service: s, vc: v, m })}
-                                  className="mt-0.5 inline-flex items-center gap-1 px-2 text-[11px] font-semibold text-violet-600 hover:underline cursor-pointer"
+                                  className="mt-0.5 inline-flex items-center gap-1 whitespace-nowrap pr-2 text-[11px] font-semibold text-violet-600 hover:underline cursor-pointer"
                                 >
                                   <RotateCcw className="size-3" />
                                   {m.org_price_ugx != null ? `Reset to ${ugx(m.org_price_ugx)}` : 'Remove branch price'}

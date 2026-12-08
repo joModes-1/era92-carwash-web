@@ -139,7 +139,7 @@ function SettleBody({ wash, onClose }: { wash: any; onClose: () => void }) {
               <p className="mt-2 text-[12px] text-ink-500">Cash adds to what you hand in to your manager.</p>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Number it came from" hint="Optional">
                 <PhoneInput value={phone} onChange={setPhone} />
               </Field>

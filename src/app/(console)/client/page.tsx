@@ -120,8 +120,8 @@ export default function ClientHome() {
         )}
       </section>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <div className="space-y-6 xl:col-span-2">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
           <PriceList data={prices.data} loading={prices.isLoading} error={prices.error} onRetry={prices.refetch} />
 
           <Card>

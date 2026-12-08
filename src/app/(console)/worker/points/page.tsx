@@ -34,8 +34,8 @@ export default function WorkerPoints() {
         </div>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-3">
-        <div className="bg-grad-points-wide rounded-[22px] p-7 text-white shadow-card xl:col-span-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="bg-grad-points-wide rounded-[22px] p-7 text-white shadow-card lg:col-span-2">
           <div className="flex items-center gap-2 text-[14px] font-semibold text-white/85">
             <Star className="size-4 fill-current" /> You have
           </div>

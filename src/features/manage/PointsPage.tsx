@@ -104,7 +104,7 @@ function Scheme({
 }) {
   return (
     <Card className="p-5">
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="text-[15px] font-bold text-ink-900">{title}</div>
@@ -335,7 +335,7 @@ function Dispatch({ data }: { data: any }) {
     <div className="space-y-6">
       <Card>
         <CardHeader title="How cars are handed out" sub="Applies to every branch" />
-        <div className="grid gap-6 px-5 pb-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 px-5 pb-6 md:grid-cols-3">
           <Field label="Accept window (seconds)" hint="A new booking is open to every attendant on site for this long; after that it goes to the most experienced one.">
             <Input inputMode="numeric" value={accept} onChange={(e) => setAccept(digitsOnly(e.target.value))} className="max-w-32 tnum" />
           </Field>

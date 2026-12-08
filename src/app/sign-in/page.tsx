@@ -101,7 +101,7 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid grid-cols-1 min-h-screen lg:grid-cols-[1.1fr_1fr]">
       {/* Brand side */}
       <div className="relative hidden overflow-hidden bg-grad-hero p-12 text-white lg:flex lg:flex-col">
         <div className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-brand-orange/30 blur-3xl" />

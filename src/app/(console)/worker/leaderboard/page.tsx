@@ -42,7 +42,7 @@ export default function WorkerLeaderboard() {
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <div className="bg-grad-strip rounded-[22px] p-6 text-white shadow-card">
           <div className="flex items-center gap-2 text-[13px] font-semibold text-white/75">
             <Trophy className="size-4" /> Your rank {PERIOD_WORD[period]}
@@ -70,7 +70,7 @@ export default function WorkerLeaderboard() {
           )}
         </div>
 
-        <Card className="xl:col-span-2">
+        <Card className="lg:col-span-2">
           {board.isLoading ? (
             <div className="space-y-2 p-5">
               {Array.from({ length: 5 }).map((_, i) => (

@@ -108,12 +108,12 @@ export function CardHeader({
   className?: string;
 }) {
   return (
-    <div className={cx('flex items-start justify-between gap-3 px-5 pt-5 pb-3', className)}>
+    <div className={cx('flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-5 pt-5 pb-3', className)}>
       <div className="min-w-0">
         <h3 className="text-[15px] font-bold text-ink-900">{title}</h3>
         {sub && <p className="mt-0.5 text-[13px] text-ink-500">{sub}</p>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="max-w-full shrink-0">{action}</div>}
     </div>
   );
 }
@@ -172,14 +172,17 @@ export function StatCard({
   const t = TINT[tone];
   return (
     <Card
-      className={cx('p-5', onClick && 'cursor-pointer hover:-translate-y-0.5 transition', className)}
+      className={cx('@container p-4 sm:p-5', onClick && 'cursor-pointer hover:-translate-y-0.5 transition', className)}
       onClick={onClick}
     >
       <div className="flex items-center gap-3">
-        {icon && <div className={cx('flex size-10 items-center justify-center rounded-xl', t.bg, t.fg)}>{icon}</div>}
-        <div className="text-[13px] font-semibold text-ink-600">{label}</div>
+        {icon && <div className={cx('flex size-10 shrink-0 items-center justify-center rounded-xl', t.bg, t.fg)}>{icon}</div>}
+        <div className="text-[13px] font-semibold leading-tight text-ink-600">{label}</div>
       </div>
-      <div className="tnum mt-3 text-[26px] font-bold leading-none tracking-tight text-ink-900">{value}</div>
+      {/* The figure scales with the tile's own width, so "UGX 350,000" stays on one line from a phone to a wide screen. */}
+      <div className="tnum mt-3 text-[17px] font-bold leading-none tracking-tight text-ink-900 @[150px]:text-[20px] @[190px]:text-[24px] @[230px]:text-[26px]">
+        {value}
+      </div>
       {hint && <div className="mt-2 text-[12px] text-ink-500">{hint}</div>}
     </Card>
   );
@@ -267,7 +270,7 @@ export function EmptyState({
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const msg = (error as any)?.message || 'Something went wrong.';
+  const msg = (error as { message?: string } | null)?.message || 'Something went wrong.';
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
       <div className="flex size-12 items-center justify-center rounded-2xl bg-error-soft text-error-text">
@@ -342,7 +345,7 @@ export function Select({
   ...rest
 }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select {...rest} className={cx(inputCls, 'cursor-pointer pr-8', className)}>
+    <select {...rest} className={cx(inputCls, 'select-chevron cursor-pointer pr-9', className)}>
       {children}
     </select>
   );
@@ -444,14 +447,14 @@ export function Segmented<T extends string>({
   size?: 'sm' | 'md';
 }) {
   return (
-    <div className="inline-flex rounded-xl bg-ink-50 p-1">
+    <div className="scroll-thin inline-flex max-w-full overflow-x-auto rounded-xl bg-ink-50 p-1">
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
           className={cx(
-            'rounded-lg font-semibold transition cursor-pointer',
+            'shrink-0 whitespace-nowrap rounded-lg font-semibold transition cursor-pointer',
             size === 'sm' ? 'px-2.5 py-1 text-[12px]' : 'px-3.5 py-1.5 text-[13px]',
             value === o.value ? 'bg-card text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-800',
           )}
@@ -474,13 +477,14 @@ export function Tabs<T extends string>({
   tabs: Array<{ value: T; label: string; count?: number }>;
 }) {
   return (
-    <div className="mb-5 flex gap-1 border-b border-line">
+    <div className="mb-5 border-b border-line">
+    <div className="scroll-thin -mb-px flex gap-1 overflow-x-auto">
       {tabs.map((t) => (
         <button
           key={t.value}
           onClick={() => onChange(t.value)}
           className={cx(
-            '-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold transition cursor-pointer',
+            'shrink-0 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold transition cursor-pointer',
             value === t.value ? 'border-violet-500 text-violet-600' : 'border-transparent text-ink-500 hover:text-ink-800',
           )}
         >
@@ -490,6 +494,7 @@ export function Tabs<T extends string>({
           )}
         </button>
       ))}
+    </div>
     </div>
   );
 }
@@ -712,7 +717,30 @@ export function DataTable<T>({
   if (!rows.length) return <>{empty ?? <EmptyState title="Nothing here yet" />}</>;
 
   return (
-    <div className="scroll-thin overflow-auto" style={maxHeight ? { maxHeight } : undefined}>
+    <>
+    {/* Phones: one card per row (first column as the title, the rest as label/value pairs) instead of a table cut off at the screen edge. */}
+    <div className="divide-y divide-line-soft md:hidden">
+      {sorted.map((r, i) => (
+        <div
+          key={rowKey(r, i)}
+          onClick={onRowClick ? () => onRowClick(r) : undefined}
+          className={cx('px-4 py-3.5', onRowClick && 'cursor-pointer active:bg-ink-25')}
+        >
+          <div className="text-[14px] font-semibold text-ink-900">{columns[0].render(r)}</div>
+          {columns.length > 1 && (
+            <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px]">
+              {columns.slice(1).map((c) => (
+                <div key={c.key} className="min-w-0">
+                  {c.header ? <dt className="text-[11px] font-semibold text-ink-500">{c.header}</dt> : null}
+                  <dd className="mt-0.5 break-words text-ink-800">{c.render(r)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+      ))}
+    </div>
+    <div className="scroll-thin hidden overflow-auto md:block" style={maxHeight ? { maxHeight } : undefined}>
       <table className="w-full border-collapse text-sm">
         <thead className="sticky top-0 z-10 bg-card">
           <tr>
@@ -767,6 +795,7 @@ export function DataTable<T>({
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 

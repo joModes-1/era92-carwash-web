@@ -127,7 +127,7 @@ export function LiveJobs({ scope }: { scope: Scope }) {
             </span>
           </button>
           {showAttention && (
-            <div className="scroll-thin grid max-h-[300px] gap-3 overflow-y-auto border-t border-line-soft p-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="scroll-thin grid grid-cols-1 max-h-[300px] gap-3 overflow-y-auto border-t border-line-soft p-4 sm:grid-cols-2 lg:grid-cols-3">
             {disputes.map((w) => (
               <StaleTile
                 key={`d-${w.id}`}
@@ -173,7 +173,7 @@ export function LiveJobs({ scope }: { scope: Scope }) {
       )}
 
       {/* Board */}
-      <div className="grid gap-5 lg:h-[calc(100vh-16rem)] lg:min-h-[420px] lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:h-[calc(100vh-16rem)] lg:min-h-[420px] lg:grid-cols-3">
         {COLUMNS.map((c) => {
           const qy = queries[c.key];
           const rows = lists[c.key];

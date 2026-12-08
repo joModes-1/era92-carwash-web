@@ -172,7 +172,7 @@ export function TableCard<T>({
         title={title}
         sub={sub}
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {extra}
             <CsvButton rows={rows} columns={columns} filename={filename} />
           </div>

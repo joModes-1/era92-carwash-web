@@ -280,7 +280,7 @@ function BookFlow() {
                 </div>
 
                 <div className="mt-4 mb-1.5 text-[13px] font-semibold text-ink-700">Wash</div>
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
                   {d.services.map((s: any) => {
                     const on = d.service?.id === s.id;
                     return (
@@ -306,7 +306,7 @@ function BookFlow() {
                   })}
                 </div>
 
-                <div className="mt-4 grid gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
+                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
                   <Field label="Plate number" hint="Optional — helps the attendant find your car">
                     <Input value={car.plate} onChange={(e) => updateCar(i, { plate: e.target.value.toUpperCase() })} placeholder="UA 752CZ" maxLength={16} />
                   </Field>

@@ -57,7 +57,7 @@ export default function PlatformOverview() {
         </Card>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {stats.isLoading ? (
               Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[132px] rounded-[18px]" />)
             ) : (
@@ -96,7 +96,7 @@ export default function PlatformOverview() {
             )}
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-4 xl:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {stats.isLoading ? (
               Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[110px] rounded-[18px]" />)
             ) : (
@@ -118,8 +118,8 @@ export default function PlatformOverview() {
         </>
       )}
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <CardHeader title="Takings, last 14 days" sub="Paid washes per day, all organisations together" />
           <div className="px-3 pb-4">
             {stats.isLoading ? (
@@ -170,7 +170,7 @@ export default function PlatformOverview() {
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader title="Busiest this month" sub="Takings by organisation" />
           <div className="px-5 pb-5">

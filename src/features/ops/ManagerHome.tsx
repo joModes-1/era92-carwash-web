@@ -86,7 +86,7 @@ export function ManagerHome() {
       />
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {daily.isLoading ? (
           Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[132px] rounded-[18px]" />)
         ) : (
@@ -119,9 +119,9 @@ export function ManagerHome() {
         )}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         {/* Live queue */}
-        <Card className="xl:col-span-2">
+        <Card className="lg:col-span-2">
           <CardHeader
             title="The queue right now"
             sub="Refreshes every 15 seconds"
@@ -204,9 +204,9 @@ export function ManagerHome() {
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         {/* Trend */}
-        <Card className="xl:col-span-2">
+        <Card className="lg:col-span-2">
           <CardHeader title="Takings, last 14 days" sub="Paid washes per day at your branch" />
           <div className="px-3 pb-4">
             {trend.isLoading ? (

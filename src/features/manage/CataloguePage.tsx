@@ -129,7 +129,7 @@ export function CataloguePage({ scope }: { scope: Scope }) {
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Car types */}
         <Card className="self-start">
           <CardHeader

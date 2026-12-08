@@ -7,13 +7,13 @@ import { Button, Card, Chip, cx } from '@/components/ui';
 import { ArtImage } from '@/features/client/art';
 import { METHOD_LABEL, amountToCollect } from './common';
 
-/** A number plate as it looks on the car. */
+/** A number plate as it looks on the car — a quiet chip, not a loud outlined badge. */
 export function Plate({ text, big }: { text: string; big?: boolean }) {
   return (
     <span
       className={cx(
-        'tnum inline-flex items-center rounded-lg border-2 border-ink-800 bg-card font-bold tracking-wider text-ink-900',
-        big ? 'px-4 py-1.5 text-[22px]' : 'px-2 py-0.5 text-[13px]',
+        'tnum inline-flex max-w-full items-center whitespace-nowrap rounded-md border border-ink-200 bg-card font-bold tracking-wide text-ink-900 shadow-sm',
+        big ? 'px-3 py-1 text-[17px]' : 'px-2 py-0.5 text-[13px]',
       )}
     >
       {text}
@@ -115,15 +115,15 @@ export function MyCarCard({
   const stale = ready && !!w.stale;
   return (
     <Card className={cx('overflow-hidden', ready ? 'ring-2 ring-tint-success-fg/40' : 'ring-2 ring-tint-warning-fg/30')}>
-      <div className="flex items-center justify-between px-5 pt-5">
+      <div className="flex items-center justify-between gap-2 px-5 pt-5">
         <Chip tone={ready ? 'success' : 'warning'} dot>
-          {ready ? 'Ready · collect payment' : 'Washing'}
+          {ready ? 'Ready to settle' : 'Washing'}
         </Chip>
-        <span className={cx('tnum inline-flex items-center gap-1 text-[13px] font-semibold', stale ? 'text-error-text' : 'text-ink-600')}>
+        <span className={cx('tnum inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-semibold', stale ? 'text-error-text' : 'text-ink-600')}>
           <Clock className="size-3.5" /> {minutes(stageMinutes)}
-          {stale && ' · waiting too long'}
         </span>
       </div>
+      {stale && <div className="px-5 pt-2 text-[12px] font-semibold text-error-text">Waiting too long. Collect payment and close this car.</div>}
       <div className="mx-5 mt-4 flex items-center gap-4 rounded-2xl bg-ink-25 p-4">
         <ArtImage name={w.service_name} className="h-16 w-24 shrink-0" />
         <div className="min-w-0">

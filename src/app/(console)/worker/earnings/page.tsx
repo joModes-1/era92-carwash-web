@@ -65,7 +65,7 @@ export default function WorkerEarnings() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {wallet.isLoading || earnings.isLoading ? (
           Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[132px] rounded-[18px]" />)
         ) : (
@@ -86,14 +86,14 @@ export default function WorkerEarnings() {
             />
             <StatCard
               label="Today"
-              value={`${count(e?.today?.washes)} cars`}
+              value={`${count(e?.today?.washes)} ${num(e?.today?.washes) === 1 ? 'car' : 'cars'}`}
               hint={num(e?.commission_pct) > 0 ? `${show(e?.today?.earned_ugx)} earned` : 'No commission set yet'}
               icon={<Car className="size-5" />}
               tone="info"
             />
             <StatCard
               label="This month"
-              value={`${count(e?.month?.washes)} cars`}
+              value={`${count(e?.month?.washes)} ${num(e?.month?.washes) === 1 ? 'car' : 'cars'}`}
               hint={`${count(e?.week?.washes)} this week${num(e?.commission_pct) > 0 ? ` · ${num(e?.commission_pct)}% commission` : ''}`}
               icon={<Car className="size-5" />}
               tone="success"
@@ -102,7 +102,7 @@ export default function WorkerEarnings() {
         )}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader
             title="Commission earned"
@@ -133,7 +133,7 @@ export default function WorkerEarnings() {
           </div>
         </Card>
 
-        <Card className="xl:col-span-2">
+        <Card className="lg:col-span-2">
           <CardHeader title="Cars per day" sub="The days you washed in the last two weeks" />
           <div className="px-3 pb-4">
             {earnings.isLoading ? (
@@ -153,8 +153,8 @@ export default function WorkerEarnings() {
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <CardHeader title="Wallet history" sub="Every movement on your account and cash" />
           {wallet.isLoading ? (
             <Skeleton className="mx-5 mb-5 h-48" />
