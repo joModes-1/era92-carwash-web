@@ -12,7 +12,7 @@ import { Avatar, Button, Card, CardHeader, Chip, ConfirmDialog, Field, Input, Pa
 
 const SITE = 'https://carwash.villacode.site';
 const LINKS = [
-  { href: `${SITE}/support.html`, label: 'Help & support', sub: 'Contact the Era92 Carwash team' },
+  { href: `${SITE}/support.html`, label: 'Help & support', sub: 'Contact the era92 Carwash team' },
   { href: `${SITE}/privacy.html`, label: 'Privacy policy' },
   { href: `${SITE}/terms.html`, label: 'Terms & conditions' },
   { href: `${SITE}/refunds.html`, label: 'Refunds & cancellations' },
@@ -79,7 +79,7 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-4xl">
-      <PageHeader title="Profile" sub="Your account on Era92 Carwash" />
+      <PageHeader title="Profile" sub="Your account on era92 Carwash" />
 
       <Card className="flex flex-wrap items-center gap-5 p-6">
         <Avatar name={actor.full_name || ROLE_LABEL[actor.role]} size={64} />

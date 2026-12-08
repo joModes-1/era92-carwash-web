@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Era92 Carwash design tokens, copied from mobile/src/theme/index.ts so the web
+ * era92 Carwash design tokens, copied from mobile/src/theme/index.ts so the web
  * and phone apps read as one product. Components use these names only, never
  * raw hex values.
  */

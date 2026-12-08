@@ -106,7 +106,7 @@ export default function SignInPage() {
       <div className="relative hidden overflow-hidden bg-grad-hero p-12 text-white lg:flex lg:flex-col">
         <div className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-brand-orange/30 blur-3xl" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/wordmark-knockout.png" alt="Era92 Carwash" className="relative h-8 w-auto self-start" />
+        <img src="/brand/wordmark-knockout.png" alt="era92 Carwash" className="relative h-8 w-auto self-start" />
         <div className="relative mt-auto max-w-lg">
           <h1 className="text-[44px] font-extrabold leading-[1.05] tracking-tight">Your car wash, on the big screen.</h1>
           <p className="mt-4 text-lg text-white/80">
@@ -234,7 +234,7 @@ export default function SignInPage() {
                 saveName();
               }}
             >
-              <h2 className="text-[28px] font-bold tracking-tight text-ink-900">Welcome to Era92 Carwash</h2>
+              <h2 className="text-[28px] font-bold tracking-tight text-ink-900">Welcome to era92 Carwash</h2>
               <p className="mt-2 text-[15px] text-ink-500">What should the attendants call you?</p>
               <div className="mt-8">
                 <Field label="Your name">

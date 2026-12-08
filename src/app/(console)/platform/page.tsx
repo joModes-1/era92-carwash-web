@@ -48,7 +48,7 @@ export default function PlatformOverview() {
     <div>
       <PageHeader
         title={`Hello, ${(actor?.full_name || '').split(' ')[0] || 'there'}`}
-        sub="Every business on Era92 Carwash, right now."
+        sub="Every business on era92 Carwash, right now."
       />
 
       {stats.error ? (
