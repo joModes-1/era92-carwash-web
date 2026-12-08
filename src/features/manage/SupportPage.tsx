@@ -236,7 +236,7 @@ function IssueDetail({ issue }: { issue: any }) {
           </Notice>
         ) : (
           <div className="space-y-3">
-            <p className="text-[13px] text-ink-500">For problems you can&apos;t fix yourself — a bug in the app, or something only 92 CarWash can change.</p>
+            <p className="text-[13px] text-ink-500">For problems you can&apos;t fix yourself — a bug in the app, or something only Era92 Carwash can change.</p>
             <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} placeholder="What have you tried? What do you need from them?" className="min-h-20" />
             <div className="flex justify-end">
               <Button variant="secondary" icon={<ArrowUpRight className="size-4" />} onClick={() => escalate.mutate()} loading={escalate.isPending}>

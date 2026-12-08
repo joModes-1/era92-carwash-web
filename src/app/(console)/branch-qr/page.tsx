@@ -130,7 +130,7 @@ export default function BranchQrPage() {
             <Logo className="h-8" />
             <h2 className="mt-5 text-[32px] font-extrabold leading-tight text-ink-900">Scan to wash</h2>
             <p className="mt-1.5 max-w-xs text-[14px] text-ink-600">
-              Open the 92 CarWash app, tap “Scan to wash” and point your camera here.
+              Open the Era92 Carwash app, tap “Scan to wash” and point your camera here.
             </p>
             <div className="mt-6 rounded-3xl border-2 border-tint-primary bg-card p-4">
               {qr.data ? (

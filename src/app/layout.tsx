@@ -11,7 +11,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: '92 CarWash',
+  title: 'Era92 Carwash',
   description: 'Run your car wash from your laptop: live jobs, cash, reports, staff, prices and bookings.',
   icons: { icon: '/brand/favicon.png' },
 };
@@ -20,7 +20,7 @@ function Splash() {
   return (
     <div className="flex min-h-screen items-center justify-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/logo.svg" alt="92 CarWash" className="h-8 w-auto animate-pulse" />
+      <img src="/brand/logo.svg" alt="Era92 Carwash" className="h-8 w-auto animate-pulse" />
     </div>
   );
 }

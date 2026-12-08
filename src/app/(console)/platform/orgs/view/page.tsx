@@ -244,7 +244,7 @@ function OrgDetail() {
 
           {/* How much business they do on the software */}
           <Card>
-            <CardHeader title="Their business, last 6 months" sub="Paid washes taken through 92 CarWash" />
+            <CardHeader title="Their business, last 6 months" sub="Paid washes taken through Era92 Carwash" />
             <div className="px-3 pb-4">
               {usage.every((u) => u.gross === 0) ? (
                 <EmptyState title="No washes recorded" sub="This business has not processed any washes in six months." />

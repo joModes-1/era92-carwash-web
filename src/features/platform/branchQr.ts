@@ -3,7 +3,7 @@
  * which the client's BranchScanScreen parses (parseBranchQr reads `branch=`
  * and `org=` from the query string). A code like "NTD" is only unique within
  * one organisation, so the QR carries both. It is written as a link to the
- * web app so a phone's own camera app opens 92 CarWash rather than raw text.
+ * web app so a phone's own camera app opens Era92 Carwash rather than raw text.
  */
 const SCAN_BASE = 'https://carwash.villacode.site/scan';
 

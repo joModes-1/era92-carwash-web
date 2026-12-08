@@ -21,7 +21,7 @@ const SHARED = ['/profile', '/help', '/branch-qr'];
 
 export function Logo({ className }: { className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/brand/logo.svg" alt="92 CarWash" className={cx('h-6 w-auto', className)} />;
+  return <img src="/brand/logo.svg" alt="Era92 Carwash" className={cx('h-6 w-auto', className)} />;
 }
 
 function isActive(pathname: string, href: string) {
@@ -170,7 +170,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Menu className="size-5" />
           </button>
           <div className="text-[13px] font-semibold text-ink-500">
-            {actor.org_name || (actor.role === 'sysadmin' ? '92 CarWash platform' : '')}
+            {actor.org_name || (actor.role === 'sysadmin' ? 'Era92 Carwash platform' : '')}
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1400px] px-4 py-8 md:px-8">{children}</main>
