@@ -9,6 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { phoneDisplay } from '@/lib/format';
 import { ROLE_LABEL } from '@/components/shell/nav';
 import { Avatar, Button, Card, CardHeader, Chip, ConfirmDialog, Field, Input, PageHeader, toast } from '@/components/ui';
+import { DutyCard } from '@/features/worker/DutyCard';
 
 const SITE = 'https://carwash.villacode.site';
 const LINKS = [
@@ -95,6 +96,13 @@ export default function ProfilePage() {
           Sign out
         </Button>
       </Card>
+
+      {/* Workers switch duty here: they have no Settings page. */}
+      {actor.role === 'worker' && (
+        <div className="mt-6">
+          <DutyCard />
+        </div>
+      )}
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">

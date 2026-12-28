@@ -18,15 +18,19 @@ import { Button, Spinner } from './ui';
  *   to scan again.
  * - `busy` shows "Checking…" over the picture while the caller looks the code up.
  * - `onUnavailable` is called if the camera cannot start, so the caller can make the typed code the main option.
+ * - `square` draws the phone app's scan screen instead: a square, square-cornered picture for a dark page,
+ *   the corner marks drawn by the caller outside it.
  */
 export function QrScannerView({
   onResult,
   busy,
   onUnavailable,
+  square,
 }: {
   onResult: (text: string) => void;
   busy?: boolean;
   onUnavailable?: (reason: string) => void;
+  square?: boolean;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -124,11 +128,17 @@ export function QrScannerView({
 
   if (error) {
     return (
-      <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-[22px] bg-ink-25 px-6 text-center ring-1 ring-line-soft">
+      <div
+        className={
+          square
+            ? 'flex aspect-square w-full flex-col items-center justify-center gap-3 bg-ink-900 px-6 text-center text-white'
+            : 'flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-[22px] bg-ink-25 px-6 text-center ring-1 ring-line-soft'
+        }
+      >
         <span className="flex size-14 items-center justify-center rounded-full bg-soft text-soft-text">
           <CameraOff className="size-7" />
         </span>
-        <p className="max-w-xs text-[14px] leading-relaxed text-ink-700">{error}</p>
+        <p className={square ? 'max-w-xs text-[12px] leading-[18px] text-white/60' : 'max-w-xs text-[14px] leading-relaxed text-ink-700'}>{error}</p>
         <Button variant="secondary" onClick={() => setAttempt((n) => n + 1)} icon={<Camera className="size-4" />}>
           Try the camera again
         </Button>
@@ -137,7 +147,7 @@ export function QrScannerView({
   }
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[22px] bg-ink-950 shadow-card">
+    <div className={square ? 'relative aspect-square w-full overflow-hidden bg-ink-800' : 'relative aspect-[4/3] w-full overflow-hidden rounded-[22px] bg-ink-950 shadow-card'}>
       <video
         ref={videoRef}
         muted
@@ -147,7 +157,7 @@ export function QrScannerView({
       />
       <canvas ref={canvasRef} className="hidden" />
       {/* The aiming frame, with the picture dimmed around it. */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+      <div className={square ? 'hidden' : 'pointer-events-none absolute inset-0 flex items-center justify-center'}>
         <div className="relative size-[58%] max-w-[300px] rounded-2xl shadow-[0_0_0_999px_rgba(11,14,28,0.45)]">
           {[
             'left-0 top-0 border-l-4 border-t-4 rounded-tl-2xl',

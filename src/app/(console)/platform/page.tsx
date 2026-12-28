@@ -21,6 +21,7 @@ import {
   StatCard,
 } from '@/components/ui';
 import { billingMeta, dayLabel, isOverdue, orgStatus } from '@/features/platform/meta';
+import { PayoutBalanceCard } from '@/features/platform/PayoutBalanceCard';
 
 /** The platform admin's home: every business on the system at a glance. */
 export default function PlatformOverview() {
@@ -117,6 +118,8 @@ export default function PlatformOverview() {
           </div>
         </>
       )}
+
+      <PayoutBalanceCard />
 
       <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">

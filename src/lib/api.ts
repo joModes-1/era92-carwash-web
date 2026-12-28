@@ -330,6 +330,19 @@ export const api = {
   receiveCash: (staffId: string, amountUgx: number, note?: string) =>
     req('POST', `/wallet/${staffId}/cash-handover`, { amount_ugx: amountUgx, note }),
   myWallet: () => req('GET', '/wallet/me'),
+  // Withdrawing from the account to MTN / Airtel (same calls as the app). Leave
+  // `phone` out to send it to the worker's own number; another person's number
+  // also needs `code` (from withdrawCode). `request_id` makes a double click or
+  // a retry one withdrawal.
+  withdrawPreview: (phone: string) => req('POST', '/wallet/withdraw/preview', { phone }),
+  withdrawCode: (amountUgx: number, phone: string) =>
+    req('POST', '/wallet/withdraw/code', { amount_ugx: amountUgx, phone }),
+  withdraw: (data: { amount_ugx: number; request_id: string; phone?: string; code?: string }) =>
+    req('POST', '/wallet/withdraw', data),
+  // Pay down the cash the worker holds with commission already in their own
+  // account. `request_id` makes a double click or a retry one cover.
+  coverCash: (amountUgx: number, requestId: string) =>
+    req('POST', '/wallet/cash/cover', { amount_ugx: amountUgx, request_id: requestId }),
   myEarnings: () => req('GET', '/washes/mine/earnings'),
   myToday: () => req('GET', '/washes/mine/today'),
 
@@ -341,6 +354,9 @@ export const api = {
     idempotencyKey: string,
   ) => req('POST', '/washes', data, { 'Idempotency-Key': idempotencyKey }),
   washDone: (id: string) => req('POST', `/washes/${id}/wash-done`),
+  // The worker's Take payment sheet (same as the app): a mobile money prompt to the number the client gives, and where that payment is.
+  requestWashPayment: (id: string, data: { phone: string; network: 'mtn' | 'airtel' }) => req('POST', `/washes/${id}/request-payment`, data),
+  washPayment: (id: string) => req('GET', `/washes/${id}/payment`),
   settle: (id: string, data: any) => req('POST', `/washes/${id}/settle`, data),
   settleByToken: (data: any) => req('POST', '/washes/settle-by-token', data),
   getWash: (id: string) => req('GET', `/washes/${id}`),
@@ -423,6 +439,9 @@ export const api = {
     },
   ) => req('POST', `/platform/orgs/${orgId}/payments`, data),
   billingSummary: () => req('GET', '/platform/billing/summary'),
+  // Is the Flutterwave balance enough for what workers are owed?
+  payoutBalance: () => req('GET', '/platform/payout-balance'),
+  checkPayoutBalance: () => req('POST', '/platform/payout-balance/check'),
 
   // Support
   createIssue: (data: {

@@ -318,7 +318,7 @@ function CountResult({ counted, expected, shortHint }: { counted: number; expect
   );
 }
 
-function ReceiveDialog({ person, onClose }: { person: any; onClose: () => void }) {
+export function ReceiveDialog({ person, onClose }: { person: any; onClose: () => void }) {
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -387,7 +387,7 @@ function ReceiveDialog({ person, onClose }: { person: any; onClose: () => void }
   );
 }
 
-function CloseShiftDialog({ shift, onClose }: { shift: any; onClose: () => void }) {
+export function CloseShiftDialog({ shift, onClose }: { shift: any; onClose: () => void }) {
   const [amount, setAmount] = useState('');
   const [notes, setNotes] = useState('');
   const expected = num(shift.live_expected_cash_ugx);
@@ -461,6 +461,7 @@ function CloseShiftDialog({ shift, onClose }: { shift: any; onClose: () => void 
 const LEDGER_KIND: Record<string, string> = {
   cash_collected: 'Cash collected',
   cash_handover: 'Handed in',
+  cash_cover: 'Covered from account',
   commission: 'Commission earned',
   reversal: 'Reversal',
   correction: 'Correction',
@@ -469,7 +470,7 @@ const LEDGER_KIND: Record<string, string> = {
   withdrawal: 'Paid out',
 };
 
-function LedgerPanel({ person, onClose, onCollect }: { person: any; onClose: () => void; onCollect: (p: any) => void }) {
+export function LedgerPanel({ person, onClose, onCollect }: { person: any; onClose: () => void; onCollect: (p: any) => void }) {
   const ledger = useApi(['wallet-ledger', person?.staff_id], () => api.walletLedger(person!.staff_id), { enabled: !!person });
   const d = ledger.data as any;
   const rows = ((d?.ledger || []) as any[]).filter(Boolean);
@@ -528,12 +529,16 @@ function LedgerPanel({ person, onClose, onCollect }: { person: any; onClose: () 
                   key: 'amt',
                   header: 'Amount',
                   align: 'right',
-                  render: (r) => (
-                    <span className={cx('font-semibold', num(r.amount_ugx) < 0 ? 'text-error-text' : 'text-success-text')}>
-                      {num(r.amount_ugx) > 0 ? '+' : num(r.amount_ugx) < 0 ? '−' : ''}
-                      {ugx(Math.abs(num(r.amount_ugx)))}
-                    </span>
-                  ),
+                  render: (r) =>
+                    // The worker paid cash down from their own account: no money moved, the cash they hold fell.
+                    r.kind === 'cash_cover' ? (
+                      <span className="font-semibold text-ink-900">{ugx(num(r.cover_ugx))} covered</span>
+                    ) : (
+                      <span className={cx('font-semibold', num(r.amount_ugx) < 0 ? 'text-error-text' : 'text-success-text')}>
+                        {num(r.amount_ugx) > 0 ? '+' : num(r.amount_ugx) < 0 ? '−' : ''}
+                        {ugx(Math.abs(num(r.amount_ugx)))}
+                      </span>
+                    ),
                 },
                 { key: 'bal', header: 'Balance', align: 'right', render: (r) => ugx(r.balance_after_ugx) },
               ]}

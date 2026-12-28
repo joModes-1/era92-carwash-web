@@ -4,23 +4,56 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, CalendarClock, Gift, Star } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useApi } from '@/lib/query';
-import { count, dateTime, num, ugx, washStatusLabel, washStatusTone } from '@/lib/format';
-import { Button, Card, CardHeader, Chip, DataTable, EmptyState, ErrorState, PageHeader, Segmented, Skeleton, toast } from '@/components/ui';
-import { ArtImage } from '@/features/client/art';
-import { ActiveWashCard } from '@/features/client/ActiveWashCard';
+import { useAction, useApi } from '@/lib/query';
+import { num } from '@/lib/format';
+import { Card, ConfirmDialog, EmptyState, ErrorState, Skeleton, toast } from '@/components/ui';
 import { PayDialog, readyToPay } from '@/features/client/PayDialog';
 import { ReceiptPanel } from '@/features/client/ReceiptPanel';
+import {
+  HomeTopBar, PromoCard, PromptRow, RecentRow, RewardsBanner, ScanBar, ServiceTile, WashTracker,
+} from '@/features/client/HomeParts';
 
-function greeting() {
-  const h = Number(new Date().toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Africa/Kampala' }));
-  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+/**
+ * The client's home — a copy of the phone app's
+ * (mobile/src/screens/client/ClientHome.tsx): the points pill, the
+ * "Points by wash" strip, one track per car on the go, the service tiles,
+ * "Scan to wash", "Recent washes" with the points row, and the 2-for-1 offer.
+ *
+ * At phone width it is the app. Wider screens (lg and up) add, by CSS only:
+ * two columns (booking on the left, washes and the offer on the right),
+ * a white card round each car's track, and an "All washes" link.
+ *
+ * "Scan to wash" and the tiles open the booking page's scan screen (a tile
+ * carries its service along); the branch line opens "Choose a branch" there.
+ */
+
+const BOOK = '/client/book/';
+const POINTS = '/client/points/';
+
+const compactUgx = (n: number) => {
+  if (n >= 1_000_000) {
+    const m = n / 1_000_000;
+    return `${m % 1 === 0 ? m : m.toFixed(1)}M`;
+  }
+  if (n >= 1_000) {
+    const k = n / 1_000;
+    return `${k % 1 === 0 ? k : k.toFixed(1)}K`;
+  }
+  return String(n);
+};
+
+/** "May 14 at 10:20 AM", as on the app's rows. */
+function dateLabel(iso?: string) {
+  const d = iso ? new Date(iso) : new Date();
+  const day = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  return `${day} at ${time}`;
 }
 
-/** The client's home: cars on the go, points, the offer, prices and recent washes. */
+const TILE_ORDER = ['full', 'interior', 'heavy', 'bike'];
+
 export default function ClientHome() {
   const { actor } = useAuth();
   const router = useRouter();
@@ -34,6 +67,7 @@ export default function ClientHome() {
   const [payId, setPayId] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<any>(null);
+  const [cancelId, setCancelId] = useState<string | null>(null);
 
   // The payment prompt opens by itself once per car that is washed and owes
   // money with no method chosen — the way the phone app's sheet pops up.
@@ -44,8 +78,18 @@ export default function ClientHome() {
     setPayId(null);
   };
 
+  const cancel = useAction((id: string) => api.cancelBookingRequest(id), {
+    invalidate: [['client']],
+    success: (r: any) =>
+      num(r?.points_refunded) > 0
+        ? `Booking cancelled. Your ${num(r.points_refunded).toLocaleString('en-US')} points are back in your account.`
+        : 'Booking cancelled. You can book again any time.',
+    onSuccess: () => setCancelId(null),
+  });
+
   // A car that leaves the active list has been paid (or closed): say so and
-  // refresh history and points.
+  // refresh history and points. A car that turns ready with nothing to pay is
+  // announced too (one that owes money opens the payment prompt instead).
   const prev = useRef<Map<string, any> | null>(null);
   const refetchHistory = history.refetch;
   const refetchPoints = points.refetch;
@@ -60,177 +104,184 @@ export default function ClientHome() {
         refetchPoints();
       }
       const nowReady = activeList.filter((w) => w.status === 'ready' && prev.current!.get(w.id)?.status === 'in_progress');
-      if (nowReady.length && !nowReady.some(readyToPay)) toast(nowReady.length > 1 ? 'Your cars are ready' : 'Your car is ready — collect it at the bay');
+      if (nowReady.length && !nowReady.some(readyToPay)) {
+        const allFree = nowReady.every((w) => w.is_redemption);
+        toast(
+          `${nowReady.length > 1 ? 'Your cars are ready' : 'Your car is ready'}. ${
+            allFree ? 'Nothing to pay — just collect it.' : 'Head to the bay to collect it.'
+          }`,
+        );
+      }
     }
     prev.current = now;
   }, [active.data, activeList, refetchHistory, refetchPoints]);
 
-  const p = points.data;
-  const firstName = (actor?.full_name || '').split(' ')[0] || 'there';
-  const recent = ((history.data || []) as any[]).slice(0, 5);
+  const p = points.data as any;
+  const worth = num(p?.worth_ugx);
+  const balance = num(p?.balance);
+  const firstName = (actor?.full_name || '').split(' ')[0] || 'Customer';
+
+  // The four tiles, in the app's order; Engine wash takes the first place
+  // only when the branch has no Full car wash.
+  const firstClass = ((prices.data as any)?.vehicle_classes || [])[0];
+  const tiles = useMemo(() => {
+    const list = ((firstClass?.services || []) as any[]).filter((s) => s.has_price);
+    const hasFull = list.some((s) => /full/i.test(s.name || ''));
+    const rank = (name: string) => {
+      const n = (name || '').toLowerCase();
+      if (n.includes('engine') && !hasFull) return 0;
+      const i = TILE_ORDER.findIndex((k) => n.includes(k));
+      return i === -1 ? TILE_ORDER.length : i;
+    };
+    return [...list].sort((a, b) => rank(a.name) - rank(b.name)).slice(0, 4);
+  }, [firstClass]);
+
+  // Every car on the go leads the list, then the history.
+  const recent = useMemo(() => {
+    const ids = new Set(activeList.map((w) => w.id));
+    const done = ((history.data || []) as any[]).filter((w) => !ids.has(w.id));
+    return [...activeList, ...done].slice(0, Math.max(4, activeList.length));
+  }, [history.data, activeList]);
+
+  const offline = !!active.error && !!history.error;
+  const promoUsed = !!(promo.data as any)?.used;
+  const loading = active.isLoading || history.isLoading;
 
   return (
-    <div>
-      <PageHeader
-        title={`${greeting()}, ${firstName}`}
-        sub={activeList.length ? `${activeList.length} ${activeList.length === 1 ? 'car' : 'cars'} on the go at ${actor?.org_name || 'the car wash'}` : actor?.org_name || 'Welcome back'}
-        actions={
-          <>
-            <Link
-              href="/client/points/"
-              className="bg-grad-points inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold text-white shadow-btn"
-            >
-              <Star className="size-4 fill-current" />
-              <span className="tnum">{count(p?.balance)} points</span>
-            </Link>
-            <Button icon={<CalendarClock className="size-4" />} onClick={() => router.push('/client/book/')}>
-              Book a wash
-            </Button>
-          </>
-        }
-      />
+    <div className="mx-auto max-w-[480px] lg:max-w-[1100px] 2xl:max-w-[1300px]">
+      <HomeTopBar branch={actor?.branch_name || `Good day, ${firstName}`} points={balance} onBranch={() => router.push(`${BOOK}?pick=1`)} />
 
-      {/* Cars on the go */}
-      <section className="space-y-4">
-        {active.isLoading ? (
-          <Skeleton className="h-[150px] rounded-[18px]" />
-        ) : active.error ? (
-          <Card>
-            <ErrorState error={active.error} onRetry={active.refetch} />
-          </Card>
-        ) : activeList.length ? (
-          activeList.map((w) => <ActiveWashCard key={w.id} wash={w} onPay={(x) => setPayId(x.id)} />)
-        ) : (
-          <div className="bg-grad-hero relative overflow-hidden rounded-[22px] p-7 text-white shadow-card">
-            <div className="relative z-10 max-w-md">
-              <div className="text-[13px] font-semibold text-white/75">No car on the go</div>
-              <div className="mt-1 text-[24px] font-bold leading-tight">Book your next wash in under a minute</div>
-              <p className="mt-2 text-[14px] text-white/80">
-                Pick a branch, tell us about the car, and follow it here from booked to paid.
-              </p>
-              <button
-                onClick={() => router.push('/client/book/')}
-                className="mt-5 inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-card px-5 text-sm font-bold text-violet-700 transition hover:brightness-95"
-              >
-                Book a wash <ArrowRight className="size-4" />
-              </button>
+      {loading ? (
+        <div className="space-y-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-[58px] rounded-xl" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
+          <div className="space-y-4">
+            {offline ? (
+              <Card>
+                <ErrorState error={active.error} onRetry={() => { active.refetch(); history.refetch(); }} />
+              </Card>
+            ) : null}
+
+            {worth > 0 ? (
+              <RewardsBanner headline={`You have ${compactUgx(worth)} in rewards`} amount={compactUgx(worth)} href={POINTS} />
+            ) : (
+              <RewardsBanner headline="Earn points on every wash" href={POINTS} />
+            )}
+
+            {/* One track per car; with more than one, each is named. */}
+            {activeList.map((w) => (
+              <div key={w.id} className="lg:rounded-2xl lg:bg-white lg:p-4 lg:shadow-[0_1px_2px_rgba(18,22,40,0.04)]">
+                {activeList.length > 1 ? (
+                  <div className="mb-0.5 flex items-center gap-2">
+                    <span className="min-w-0 flex-1 truncate text-[12px] font-bold text-ink-900">
+                      {w.service_name} · {w.vehicle_class_name}
+                      {w.plate ? ` · ${w.plate}` : ''}
+                    </span>
+                    {w.is_redemption ? <span className="text-[11px] font-extrabold text-[#A84B0A]">Free</span> : null}
+                  </div>
+                ) : null}
+                <WashTracker status={w.status} />
+                {w.status === 'requested' && !w.started_by_worker_id ? (
+                  <div className="mt-1 text-center">
+                    <button
+                      onClick={() => setCancelId(w.id)}
+                      disabled={cancel.isPending}
+                      className="cursor-pointer px-3 py-2 text-[12px] font-semibold text-ink-400 underline"
+                    >
+                      {cancel.isPending && cancelId === w.id ? 'Cancelling…' : 'Cancel booking'}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            ))}
+
+            <div className="-mt-2 flex flex-wrap justify-between px-3">
+              {tiles.map((t, i) => (
+                <ServiceTile
+                  key={t.id || i}
+                  name={t.name}
+                  pointsBadge={i === 0 && worth > 0 ? 'With points' : undefined}
+                  onClick={() => router.push(`${BOOK}?service_name=${encodeURIComponent(t.name)}`)}
+                />
+              ))}
             </div>
-            <ArtImage name="Full car wash" className="absolute -right-4 bottom-0 hidden h-40 w-80 md:flex" />
+
+            <ScanBar onClick={() => router.push(BOOK)} onManual={() => router.push(BOOK)} />
           </div>
-        )}
-      </section>
 
-      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <PriceList data={prices.data} loading={prices.isLoading} error={prices.error} onRetry={prices.refetch} />
-
-          <Card>
-            <CardHeader
-              title="Recent washes"
-              sub="Your last five visits"
-              action={
-                <Link href="/client/washes/" className="text-[13px] font-semibold text-violet-600 hover:underline">
+          <div className="space-y-4">
+            <div>
+              <div className="mb-2.5 flex items-baseline justify-between">
+                <h2 className="text-[16px] font-extrabold tracking-tight text-ink-900">Recent washes</h2>
+                {/* Wide screens only. */}
+                <Link href="/client/washes/" className="hidden text-[13px] font-semibold text-violet-600 hover:underline lg:inline">
                   All washes
                 </Link>
+              </div>
+              <div className="space-y-2">
+                {recent.length === 0 && offline ? null : recent.length === 0 ? (
+                  <Card>
+                    <EmptyState title="No washes yet" sub="Scan the QR code at a branch to book your first wash." />
+                  </Card>
+                ) : (
+                  recent.map((w) => {
+                    const pending = activeList.some((a) => a.id === w.id);
+                    const stage = w.status === 'ready' ? 'Finished' : w.status === 'in_progress' ? 'In progress' : 'Booked';
+                    const label = pending ? stage : w.status === 'cancelled' ? 'Cancelled' : 'Completed';
+                    const amount = num(w.amount_ugx ?? w.quoted_amount_ugx);
+                    return (
+                      <RecentRow
+                        key={w.id}
+                        name={w.service_name || ''}
+                        title={w.service_name || w.vehicle_class_name || 'Wash'}
+                        subtitle={`${label} • ${dateLabel(w.settled_at || w.started_at || w.requested_at)}`}
+                        amount={w.is_redemption ? 'Free' : `UGX ${compactUgx(amount).toLowerCase()}`}
+                        tone={w.is_redemption || amount === 0 ? 'accent' : 'brand'}
+                        onClick={pending ? (readyToPay(w) ? () => setPayId(w.id) : undefined) : () => setReceipt(w)}
+                      />
+                    );
+                  })
+                )}
+                <PromptRow
+                  title="Your points"
+                  subtitle={
+                    balance > 0
+                      ? `${balance.toLocaleString('en-US')} points · worth UGX ${worth.toLocaleString('en-US')}`
+                      : 'Earn points on every wash'
+                  }
+                  href={POINTS}
+                />
+              </div>
+            </div>
+
+            <PromoCard
+              used={promoUsed}
+              onClick={() =>
+                promoUsed
+                  ? toast('You have already used the "Wash 2 cars for the price of 1" offer on this account.')
+                  : router.push(`${BOOK}?promo=1`)
               }
             />
-            {history.isLoading ? (
-              <div className="space-y-2 px-5 pb-5">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} className="h-10" />
-                ))}
-              </div>
-            ) : history.error ? (
-              <ErrorState error={history.error} onRetry={history.refetch} />
-            ) : (
-              <DataTable
-                rows={recent}
-                rowKey={(r) => r.id}
-                onRowClick={setReceipt}
-                empty={<EmptyState title="No washes yet" sub="Book your first wash and it shows up here." />}
-                columns={[
-                  {
-                    key: 'svc',
-                    header: 'Wash',
-                    render: (r) => (
-                      <div className="flex items-center gap-3">
-                        <ArtImage name={r.service_name} className="h-8 w-11 shrink-0" />
-                        <div className="min-w-0">
-                          <div className="truncate font-semibold">{r.service_name}</div>
-                          <div className="text-[12px] text-ink-500">{r.vehicle_class_name}</div>
-                        </div>
-                      </div>
-                    ),
-                  },
-                  {
-                    key: 'st',
-                    header: 'Status',
-                    render: (r) => (
-                      <Chip tone={washStatusTone(r.status)} dot>
-                        {washStatusLabel(r.status)}
-                      </Chip>
-                    ),
-                  },
-                  { key: 'date', header: 'Date', render: (r) => <span className="text-ink-600">{dateTime(r.settled_at || r.started_at || r.requested_at)}</span> },
-                  {
-                    key: 'amt',
-                    header: 'Amount',
-                    align: 'right',
-                    render: (r) => <b>{r.is_redemption ? 'Free' : ugx(r.amount_ugx ?? r.quoted_amount_ugx)}</b>,
-                  },
-                ]}
-              />
-            )}
-          </Card>
+          </div>
         </div>
+      )}
 
-        <div className="space-y-6">
-          {/* Points */}
-          <Card className="overflow-hidden">
-            <div className="bg-grad-points-wide p-6 text-white">
-              <div className="flex items-center gap-2 text-[13px] font-semibold text-white/85">
-                <Star className="size-4 fill-current" /> Your points
-              </div>
-              {points.isLoading ? (
-                <Skeleton className="mt-3 h-10 w-32 bg-white/30" />
-              ) : (
-                <>
-                  <div className="tnum mt-2 text-[36px] font-bold leading-none">{count(p?.balance)}</div>
-                  <div className="mt-1 text-[14px] text-white/85">
-                    {num(p?.worth_ugx) > 0 ? `Worth ${ugx(p?.worth_ugx)} off a wash` : 'Earn points on every paid wash'}
-                  </div>
-                </>
-              )}
-            </div>
-            <div className="flex items-center justify-between gap-3 px-6 py-4 text-[13px]">
-              <span className="text-ink-600">
-                {p?.enabled === false ? 'Points are paused by the car wash' : `${ugx(p?.point_value_ugx)} per point`}
-              </span>
-              <Link href="/client/points/" className="font-semibold text-violet-600 hover:underline">
-                See history
-              </Link>
-            </div>
-          </Card>
-
-          {/* 2-for-1 offer */}
-          {promo.data?.available && (
-            <Card className="relative overflow-hidden p-6">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-tint-warning text-tint-warning-fg">
-                <Gift className="size-5" />
-              </span>
-              <div className="mt-3 text-[17px] font-bold text-ink-900">Wash 2 cars for the price of 1</div>
-              <p className="mt-1 text-[13px] text-ink-600">
-                Book two cars together — the dearer wash is charged and the other is free. One time only.
-              </p>
-              <ArtImage name="Full car wash" className="mt-3 h-20 w-full" />
-              <Button className="mt-4 w-full" onClick={() => router.push('/client/book/?promo=1')}>
-                Book both cars
-              </Button>
-            </Card>
-          )}
-        </div>
-      </div>
-
+      <ConfirmDialog
+        open={!!cancelId}
+        onClose={() => setCancelId(null)}
+        onConfirm={() => {
+          if (cancelId) cancel.mutate(cancelId);
+        }}
+        loading={cancel.isPending}
+        title="Cancel this booking?"
+        body="Any points you used come back to you."
+        confirmLabel="Cancel booking"
+        danger
+      />
       <PayDialog wash={payWash} open={!!payWash} onClose={closePay} />
       <ReceiptPanel
         wash={receipt}
@@ -241,59 +292,5 @@ export default function ClientHome() {
         }}
       />
     </div>
-  );
-}
-
-/** The client's price list as service tiles, one car type at a time. */
-function PriceList({ data, loading, error, onRetry }: { data: any; loading: boolean; error: unknown; onRetry: () => void }) {
-  const router = useRouter();
-  const vcs = ((data?.vehicle_classes || []) as any[]).filter((v) => (v.services || []).some((s: any) => s.has_price));
-  const [picked, setPicked] = useState('');
-  const vcId = vcs.some((v) => v.id === picked) ? picked : vcs[0]?.id || '';
-  const vc = vcs.find((v) => v.id === vcId);
-  const services = ((vc?.services || []) as any[]).filter((s) => s.has_price);
-
-  return (
-    <Card>
-      <CardHeader
-        title="Prices"
-        sub="Pick a wash to book it"
-        action={
-          vcs.length > 1 ? (
-            <Segmented size="sm" value={vcId} onChange={setPicked} options={vcs.map((v) => ({ value: v.id, label: v.name }))} />
-          ) : undefined
-        }
-      />
-      <div className="px-5 pb-5">
-        {loading ? (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-40 rounded-2xl" />
-            ))}
-          </div>
-        ) : error ? (
-          <ErrorState error={error} onRetry={onRetry} />
-        ) : !services.length ? (
-          <EmptyState title="No prices yet" sub="The car wash hasn't set prices for this car type." />
-        ) : (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {services.map((s) => (
-              <button
-                key={s.id}
-                onClick={() => router.push(`/client/book/?vc=${vcId}&service=${s.id}`)}
-                className="group flex cursor-pointer flex-col rounded-2xl bg-ink-25 p-4 text-left ring-1 ring-line-soft transition hover:-translate-y-0.5 hover:bg-soft hover:ring-violet-200"
-              >
-                <ArtImage name={s.name} className="h-20 w-full" />
-                <div className="mt-3 text-[14px] font-bold text-ink-900">{s.name}</div>
-                <div className="tnum text-[13px] font-semibold text-soft-text">{ugx(s.price_ugx)}</div>
-                {num(s.client_points_awarded) > 0 && (
-                  <div className="mt-1 text-[12px] text-ink-500">Earns {count(s.client_points_awarded)} points</div>
-                )}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    </Card>
   );
 }

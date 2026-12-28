@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- API rows are untyped JSON, as in the reference page */
 
 import Link from 'next/link';
-import { Award, Car, CircleCheck, Star, Trophy } from 'lucide-react';
+import { Award, Car, CircleCheck, Trophy } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/query';
 import { count, dateTime, num, titleCase, ugx } from '@/lib/format';
@@ -21,7 +21,6 @@ const ENTRY: Record<string, { label: string; tone: Tone }> = {
 export default function WorkerPoints() {
   const pts = useApi(['worker', 'points'], api.myPoints);
   const p = pts.data;
-  const min = num(p?.min_redeem_points);
   const balance = num(p?.points_balance);
 
   return (
@@ -35,46 +34,42 @@ export default function WorkerPoints() {
       )}
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <div className="bg-grad-points-wide rounded-[22px] p-7 text-white shadow-card lg:col-span-2">
-          <div className="flex items-center gap-2 text-[14px] font-semibold text-white/85">
-            <Star className="size-4 fill-current" /> You have
-          </div>
-          {pts.isLoading ? (
-            <Skeleton className="mt-3 h-14 w-48 bg-white/30" />
-          ) : pts.error ? (
-            <div className="mt-3 text-[15px] font-semibold">{(pts.error as any)?.message}</div>
-          ) : (
-            <>
-              <div className="tnum mt-2 text-[52px] font-bold leading-none">
-                {count(balance)} <span className="text-[22px] font-semibold text-white/85">points</span>
-              </div>
-              <div className="mt-2 text-[16px] font-semibold">Worth {ugx(p?.value_ugx)}</div>
-              <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-[13px] text-white/85">
-                <span>
-                  <b className="tnum text-white">{count(p?.lifetime_earned)}</b> earned in total
-                </span>
-                <span>
-                  <b className="tnum text-white">{count(p?.lifetime_redeemed)}</b> used
-                </span>
-                <span>
-                  <b className="tnum text-white">{count(p?.washes_credited)}</b> cars credited
-                </span>
-              </div>
-              {min > 0 && (
-                <div className="mt-5 max-w-md">
-                  <div className="mb-1 flex justify-between text-[12px] font-semibold text-white/85">
-                    <span>{balance >= min ? 'You can cash these in with your manager' : `${count(min - balance)} more to cash in`}</span>
-                    <span className="tnum">
-                      {count(Math.min(balance, min))} / {count(min)}
-                    </span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-white/25">
-                    <div className="h-1.5 rounded-full bg-card" style={{ width: `${Math.min(100, (balance / min) * 100)}%` }} />
-                  </div>
-                </div>
+        {/* The app's points card and figures (mobile PointsScreen: PointsBalanceCard + MetricStrip). */}
+        <div className="space-y-4 lg:col-span-2">
+          <div
+            className="flex items-center gap-3 rounded-2xl p-3 lg:gap-5 lg:rounded-[22px] lg:p-6"
+            style={{ backgroundImage: 'linear-gradient(90deg, #FCE4F4 0%, #FFF1E8 100%)' }}
+          >
+            <span
+              className="flex size-16 shrink-0 items-center justify-center rounded-xl text-white lg:size-24 lg:rounded-[20px]"
+              style={{ backgroundImage: 'linear-gradient(135deg, #FF8A00 0%, #FF2D6F 50%, #B000FF 100%)' }}
+            >
+              <Award className="size-6 lg:size-10" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="text-[11px] text-ink-500 lg:text-[14px]">You have</div>
+              {pts.isLoading ? (
+                <Skeleton className="my-1 h-6 w-40 lg:h-10" />
+              ) : pts.error ? (
+                <div className="text-[14px] font-semibold text-error-text">{(pts.error as any)?.message}</div>
+              ) : (
+                <div className="tnum my-px text-[18px] font-black text-brand-navy lg:text-[34px] lg:leading-tight">{count(balance)} points</div>
               )}
-            </>
-          )}
+              <div className="text-[11px] text-ink-500 lg:text-[14px]">{p?.value_ugx != null ? `Worth UGX ${count(p.value_ugx)}` : 'era92 loyalty'}</div>
+            </div>
+          </div>
+
+          <div className="flex rounded-[18px] bg-card p-4 shadow-card lg:p-5">
+            <div className="flex-1 px-1">
+              <div className="tnum text-[18px] font-extrabold tracking-tight text-violet-600 lg:text-[26px]">{count(p?.lifetime_earned)}</div>
+              <div className="mt-0.5 text-[12px] text-ink-500 lg:text-[13px]">Earned all time</div>
+            </div>
+            <div className="my-0.5 w-px bg-line" />
+            <div className="flex-1 px-3">
+              <div className="tnum text-[18px] font-extrabold tracking-tight text-[#A84B0A] lg:text-[26px]">{count(p?.washes_credited)}</div>
+              <div className="mt-0.5 text-[12px] text-ink-500 lg:text-[13px]">Cars counted</div>
+            </div>
+          </div>
         </div>
 
         <Card>
