@@ -11,8 +11,9 @@ import { num } from '@/lib/format';
 import { Card, ConfirmDialog, EmptyState, ErrorState, Skeleton, toast } from '@/components/ui';
 import { PayDialog, readyToPay } from '@/features/client/PayDialog';
 import { ReceiptPanel } from '@/features/client/ReceiptPanel';
+import { TopBarRight } from '@/components/shell/AppShell';
 import {
-  HomeTopBar, PromoCard, PromptRow, RecentRow, RewardsBanner, ScanBar, ServiceTile, WashTracker,
+  HomeTopBar, PointsPill, PromoCard, PromptRow, RecentRow, RewardsBanner, ScanBar, ServiceTile, WashTracker,
 } from '@/features/client/HomeParts';
 
 /**
@@ -150,6 +151,9 @@ export default function ClientHome() {
   return (
     <div className="mx-auto max-w-[480px] lg:max-w-[1100px] 2xl:max-w-[1300px]">
       <HomeTopBar branch={actor?.branch_name || `Good day, ${firstName}`} points={balance} onBranch={() => router.push(`${BOOK}?pick=1`)} />
+      <TopBarRight>
+        <PointsPill points={balance} />
+      </TopBarRight>
 
       {loading ? (
         <div className="space-y-2">

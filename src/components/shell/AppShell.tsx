@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { LogOut, Menu, User } from 'lucide-react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ChevronDown, LogOut, User } from 'lucide-react';
 import { useAuth, ROLE_HOME } from '@/lib/auth';
 import type { Role } from '@/lib/api';
 import { Avatar, Loading, cx } from '../ui';
@@ -136,6 +137,42 @@ function Sidebar({ role, open, onClose }: { role: Role; open: boolean; onClose: 
   );
 }
 
+/** Where a page may put its own item on the right of the phone top bar (the client's points pill). */
+const TopBarSlot = createContext<HTMLElement | null>(null);
+
+/** Renders its children in the phone top bar, left of the menu button. Phone width only — the bar is lg:hidden. */
+export function TopBarRight({ children }: { children: React.ReactNode }) {
+  const slot = useContext(TopBarSlot);
+  return slot ? createPortal(children, slot) : null;
+}
+
+/** The app's three-line menu button: plain dark lines, right-aligned, no background. */
+function MenuButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label="Open menu"
+      className="flex size-7 shrink-0 cursor-pointer flex-col items-end justify-center gap-1"
+    >
+      <span className="h-0.5 w-[17px] rounded-[1px] bg-ink-900" />
+      <span className="h-0.5 w-[17px] rounded-[1px] bg-ink-900" />
+      <span className="h-0.5 w-[17px] rounded-[1px] bg-ink-900" />
+    </button>
+  );
+}
+
+/** The line under the logo, as each role's home in the app words it. */
+function contextLine(actor: NonNullable<ReturnType<typeof useAuth>['actor']>) {
+  const first = (actor.full_name || '').split(' ')[0] || 'Customer';
+  switch (actor.role) {
+    case 'client': return actor.branch_name || `Good day, ${first}`;
+    case 'worker': return actor.branch_name || 'Car Wash';
+    case 'manager': return actor.branch_name || 'Your branch';
+    case 'sysadmin': return 'Platform · all organisations';
+    default: return actor.org_name || actor.branch_name || '';
+  }
+}
+
 /**
  * The signed-in frame: sidebar + top bar + page. Sends signed-out visitors to
  * sign-in and anyone on another role's page back to their own home.
@@ -145,6 +182,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [menu, setMenu] = useState(false);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
 
   const allowed =
     !!actor && (SHARED.some((s) => pathname.startsWith(s)) || pathname.startsWith(ROLE_PREFIX[actor.role]));
@@ -161,19 +199,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen">
       <Sidebar role={actor.role} open={menu} onClose={() => setMenu(false)} />
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line-soft bg-page/85 px-4 backdrop-blur md:px-8 lg:hidden">
-          <button
-            className="rounded-lg p-2 text-ink-600 hover:bg-ink-50 lg:hidden cursor-pointer"
-            onClick={() => setMenu(true)}
-            aria-label="Open menu"
-          >
-            <Menu className="size-5" />
-          </button>
-          <div className="text-[13px] font-semibold text-ink-500">
-            {actor.org_name || (actor.role === 'sysadmin' ? 'era92 Carwash platform' : '')}
+        {/* The app's top bar (AppTopBar / HomeTopBar): white, logo with the context line under it, the page's
+            item, then the menu on the right. Phone and tablet only — on lg the sidebar carries the logo. */}
+        <header className="sticky top-0 z-20 flex items-center gap-2 bg-card px-4 pt-2 pb-3 lg:hidden">
+          <div className="min-w-0 flex-1">
+            <Link href={ROLE_HOME[actor.role]} className="block w-fit">
+              {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
+              <img src="/brand/logo.svg" alt="era92 Carwash" className="h-4 w-auto" />
+            </Link>
+            {actor.role === 'client' && pathname === '/client/' ? (
+              <Link href="/client/book/?pick=1" className="mt-px flex w-fit max-w-full items-center gap-1">
+                <span className="truncate text-[11px] font-medium text-ink-400">{contextLine(actor)}</span>
+                <ChevronDown className="size-[11px] shrink-0 text-ink-400" />
+              </Link>
+            ) : (
+              <div className="mt-px truncate text-[11px] font-medium text-ink-400">{contextLine(actor)}</div>
+            )}
           </div>
+          <div ref={setSlot} className="flex shrink-0 items-center empty:hidden" />
+          <MenuButton onClick={() => setMenu(true)} />
         </header>
-        <main className="mx-auto w-full max-w-[1400px] px-4 py-8 md:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1400px] px-4 py-8 md:px-8">
+          <TopBarSlot.Provider value={slot}>{children}</TopBarSlot.Provider>
+        </main>
       </div>
     </div>
   );

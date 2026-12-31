@@ -11,24 +11,34 @@ import { artFor } from './art';
  * Wide screens only add layout around them (see app/(console)/client/page.tsx).
  */
 
-/** The app's top bar, without the logo and menu the web shell already shows. */
+/** The app's points pill (pink → orange), opening the points page. */
+export function PointsPill({ points }: { points: number }) {
+  return (
+    <Link
+      href="/client/points/"
+      className="flex items-center gap-[5px] rounded-full px-3 py-[7px]"
+      style={{ backgroundImage: 'linear-gradient(90deg, #DC00B3 35%, #FF6800 100%)' }}
+    >
+      <span className="flex size-4 items-center justify-center rounded-full bg-white">
+        <Star className="size-[9px] fill-[#AC00FF] text-[#AC00FF]" />
+      </span>
+      <span className="tnum text-[12px] font-extrabold text-white">{points} Points</span>
+    </Link>
+  );
+}
+
+/**
+ * The branch line and points pill for wide screens, where the sidebar replaces the app's top bar. At phone
+ * width the shell's top bar (AppShell) is the app's bar and carries both, so this row is lg only.
+ */
 export function HomeTopBar({ branch, points, onBranch }: { branch: string; points: number; onBranch: () => void }) {
   return (
-    <div className="flex items-center gap-2 pb-3">
+    <div className="hidden items-center gap-2 pb-3 lg:flex">
       <button onClick={onBranch} className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 text-left">
         <span className="truncate text-[11px] font-medium text-ink-400">{branch}</span>
         <ChevronDown className="size-3 shrink-0 text-ink-400" />
       </button>
-      <Link
-        href="/client/points/"
-        className="flex items-center gap-[5px] rounded-full px-3 py-[7px]"
-        style={{ backgroundImage: 'linear-gradient(90deg, #DC00B3 35%, #FF6800 100%)' }}
-      >
-        <span className="flex size-4 items-center justify-center rounded-full bg-white">
-          <Star className="size-[9px] fill-[#AC00FF] text-[#AC00FF]" />
-        </span>
-        <span className="tnum text-[12px] font-extrabold text-white">{points} Points</span>
-      </Link>
+      <PointsPill points={points} />
     </div>
   );
 }

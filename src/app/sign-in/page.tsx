@@ -141,7 +141,7 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-card lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid min-h-dvh grid-cols-1 bg-card lg:grid-cols-[1.1fr_1fr]">
       {/* Brand side: laptop only */}
       <div className="relative hidden overflow-hidden bg-grad-hero p-12 text-white lg:flex lg:flex-col">
         <div className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-brand-orange/30 blur-3xl" />
@@ -171,7 +171,7 @@ export default function SignInPage() {
 
       {/* The phone app's screens, at phone width */}
       <div className="flex justify-center">
-        <div className="relative flex min-h-screen w-full max-w-[420px] flex-col bg-card">
+        <div className="relative flex min-h-dvh w-full max-w-[420px] flex-col bg-card">
           {step === 'welcome' && (
             <>
               <div className="flex justify-center px-4 pt-10">
